@@ -1,0 +1,1858 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#060b16" />
+  <title>VERNUS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #060b16;
+      --surface: #0b1426;
+      --surface-elevated: #111f3a;
+      --ice-line: #bae6fd;
+      --ice-line-soft: rgba(186, 230, 253, 0.36);
+      --sapphire: #1d4ed8;
+      --electric: #38bdf8;
+      --top-box-height: 52px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      overscroll-behavior: none;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.24), transparent 55%),
+        radial-gradient(circle at 85% 95%, rgba(29, 78, 216, 0.28), transparent 50%);
+      color: #f0f9ff;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: hidden;
+      overscroll-behavior: none;
+    }
+
+    html.app-locked,
+    body.app-locked {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      min-height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    button, a, input {
+      touch-action: manipulation;
+      font-family: inherit;
+    }
+
+    .font-display {
+      font-family: 'Outfit', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .smooth-screen {
+      transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .screen-hidden {
+      opacity: 0;
+      transform: translateY(10px) scale(0.99);
+      pointer-events: none;
+      display: none !important;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Splash */
+    #welcomeScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.22), transparent 55%),
+        var(--bg);
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    .welcome-title {
+      margin: 0;
+      font-size: 2.35rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, #ffffff 0%, #bae6fd 55%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: pulseSubtle 2s ease-in-out infinite;
+    }
+
+    @keyframes pulseSubtle {
+      0%, 100% { opacity: 0.82; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.02); }
+    }
+
+    .welcome-bar-wrap {
+      margin-top: 1.25rem;
+      width: 11rem;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(186, 230, 253, 0.18);
+      overflow: hidden;
+    }
+
+    .welcome-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #bae6fd, #38bdf8, #2563eb);
+      transition: width 2.8s linear;
+    }
+
+    /* Login */
+    #loginScreen {
+      position: relative;
+      min-height: 100dvh;
+      height: 100dvh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(56, 189, 248, 0.24), transparent 50%),
+        radial-gradient(circle at 50% 85%, rgba(29, 78, 216, 0.26), transparent 52%),
+        var(--bg);
+      overflow: hidden;
+    }
+
+    #particlesCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      display: block;
+    }
+
+    .login-box {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 24rem;
+      padding: 1.5rem 1.25rem;
+      border-radius: 20px;
+      background: rgba(11, 20, 38, 0.92);
+      border: 1px solid var(--ice-line);
+      box-shadow: 0 24px 60px rgba(3, 8, 20, 0.8), 0 0 32px rgba(56, 189, 248, 0.16);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .login-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .login-avatar {
+      width: 84px;
+      height: 84px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--ice-line);
+      background: var(--surface-elevated);
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.28);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.75rem;
+      color: #ffffff;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 1.5rem;
+    }
+
+    .login-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .login-title {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .role-badge {
+      align-self: flex-start;
+      margin-bottom: 0.35rem;
+      padding: 0.16rem 0.55rem;
+      border-radius: 6px;
+      border: 1px solid var(--ice-line-soft);
+      background: var(--surface-elevated);
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.22s ease, transform 0.22s ease, color 0.22s ease;
+    }
+
+    .role-badge.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 0.8rem;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      height: 48px;
+      padding: 0 0.9rem;
+      border-radius: 12px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--ice-line-soft);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .input-row:focus-within {
+      border-color: var(--ice-line);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+
+    .input-row input {
+      flex: 1 1 auto;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: #f0f9ff;
+      font-size: 0.9rem;
+    }
+
+    .input-row input::placeholder {
+      color: #7da2c9;
+    }
+
+    .eye-btn {
+      background: transparent;
+      border: none;
+      padding: 0.25rem;
+      color: #bae6fd;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .login-btn {
+      width: 100%;
+      height: 48px;
+      border-radius: 12px;
+      border: 1px solid var(--ice-line);
+      background: linear-gradient(90deg, #bae6fd 0%, #38bdf8 55%, #2563eb 100%);
+      color: #050b16;
+      font-weight: 800;
+      font-size: 0.88rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+
+    .login-btn:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+
+    .login-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .login-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .error-box {
+      margin-bottom: 0.75rem;
+      padding: 0.65rem 0.8rem;
+      border-radius: 12px;
+      border: 1px solid rgba(248, 113, 113, 0.75);
+      background: rgba(127, 29, 29, 0.28);
+      color: #fecaca;
+      font-size: 0.75rem;
+    }
+
+    /* Intro Video Screen */
+    #videoScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      width: 100vw;
+      height: 100dvh;
+      background: #040812;
+      overflow: hidden;
+    }
+
+    .landscape-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #040812;
+      overflow: hidden;
+    }
+
+    .landscape-video {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 100%;
+      height: 100%;
+      transform: translate(-50%, -50%);
+      object-fit: cover;
+      display: block;
+      z-index: 1;
+    }
+
+    .left-landscape-strip {
+      position: absolute;
+      top: calc(10px + var(--safe-top));
+      left: calc(10px + var(--safe-left) + 2.85rem);
+      width: calc(100dvh - 20px - var(--safe-top) - var(--safe-bottom));
+      transform: rotate(90deg);
+      transform-origin: top left;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .video-loader-badge {
+      flex: 1 1 auto;
+      min-width: 0;
+      border-radius: 10px;
+      background: rgba(8, 16, 32, 0.88);
+      border: 1px solid var(--ice-line-soft);
+      padding: 0.4rem 0.65rem;
+    }
+
+    .video-loader-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #bae6fd;
+      margin-bottom: 0.22rem;
+    }
+
+    .video-loader-track {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(186, 230, 253, 0.18);
+      overflow: hidden;
+    }
+
+    .video-loader-fill {
+      height: 100%;
+      width: 1%;
+      background: linear-gradient(90deg, #bae6fd, #38bdf8, #2563eb);
+      will-change: width;
+    }
+
+    .video-skip-btn {
+      flex: 0 0 auto;
+      padding: 0.46rem 0.7rem;
+      border-radius: 10px;
+      background: #bae6fd;
+      color: #050b16;
+      border: 1px solid var(--ice-line);
+      font-weight: 800;
+      font-size: 0.66rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Main App Shell */
+    .app-shell {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse at 50% 0%, rgba(56, 189, 248, 0.25), transparent 60%),
+        radial-gradient(circle at 80% 100%, rgba(29, 78, 216, 0.24), transparent 50%);
+      touch-action: none;
+    }
+
+    #mainFirefliesCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      display: block;
+    }
+
+    .app-main {
+      position: relative;
+      z-index: 2;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      touch-action: none;
+    }
+
+    .workspace-stage {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+
+    .tab-panel {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      overflow-y: auto;
+      animation: tabFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes tabFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Home Clean Layout */
+    .home-container {
+      max-width: 34rem;
+      margin: 0 auto;
+      padding: 0.9rem 1rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .home-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-top: 0.15rem;
+    }
+
+    .home-greeting {
+      margin: 0;
+      font-size: 1.22rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #f0f9ff;
+      line-height: 1.25;
+    }
+
+    .round-three-dots-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      background: var(--surface);
+      border: 1px solid var(--ice-line);
+      color: #bae6fd;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.16);
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .round-three-dots-btn:active {
+      transform: scale(0.95);
+    }
+
+    .white-outline-card {
+      background: rgba(11, 20, 38, 0.88);
+      border: 1px solid var(--ice-line);
+      border-radius: 18px;
+      padding: 0.9rem;
+      box-shadow: 0 12px 30px rgba(3, 8, 20, 0.55), 0 0 24px rgba(56, 189, 248, 0.1);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: transform 0.24s ease, border-color 0.24s ease;
+    }
+
+    .profile-card-top {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .home-avatar-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--ice-line);
+      background: var(--surface-elevated);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 1rem;
+      color: #ffffff;
+    }
+
+    .home-avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .home-username {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .home-role-pill {
+      display: inline-block;
+      margin-top: 0.28rem;
+      padding: 0.16rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid var(--ice-line-soft);
+      background: var(--surface-elevated);
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .stats-divider {
+      height: 1px;
+      background: var(--ice-line-soft);
+      margin: 0.8rem 0;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+
+    .stat-box {
+      border: 1px solid var(--ice-line-soft);
+      border-radius: 13px;
+      padding: 0.65rem 0.75rem;
+      background: rgba(17, 31, 58, 0.78);
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #bae6fd;
+      letter-spacing: 0.02em;
+    }
+
+    .stat-value {
+      margin-top: 0.25rem;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+
+    .home-video-card {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 18px;
+      border: 1px solid var(--ice-line);
+      background: var(--surface);
+      overflow: hidden;
+      box-shadow: 0 14px 34px rgba(3, 8, 20, 0.65), 0 0 24px rgba(37, 99, 235, 0.18);
+    }
+
+    .home-video-el {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .video-mute-btn {
+      position: absolute;
+      top: 0.65rem;
+      left: 0.65rem;
+      z-index: 5;
+      width: 36px;
+      height: 36px;
+      border-radius: 9999px;
+      border: 1px solid var(--ice-line);
+      background: rgba(6, 11, 22, 0.78);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: transform 0.18s ease, background-color 0.18s ease;
+    }
+
+    .video-mute-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Medium-Balanced Blue Manager Sender Card with Crisp Icon */
+    .manager-sender-card {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.82rem 0.95rem;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(29, 78, 216, 0.52) 0%, rgba(14, 165, 233, 0.3) 100%);
+      border: 1px solid var(--ice-line);
+      color: #ffffff;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(3, 8, 20, 0.5), 0 0 20px rgba(56, 189, 248, 0.18);
+      transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .manager-sender-card:hover {
+      filter: brightness(1.06);
+      box-shadow: 0 12px 26px rgba(3, 8, 20, 0.55), 0 0 24px rgba(56, 189, 248, 0.25);
+    }
+
+    .manager-sender-card:active {
+      transform: scale(0.985);
+    }
+
+    .manager-sender-icon-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      background: linear-gradient(145deg, rgba(186, 230, 253, 0.28), rgba(56, 189, 248, 0.2));
+      border: 1.5px solid var(--ice-line);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.25);
+    }
+
+    .manager-sender-icon-badge svg {
+      width: 22px;
+      height: 22px;
+      stroke-width: 2.25;
+      filter: drop-shadow(0 0 4px rgba(186, 230, 253, 0.45));
+    }
+
+    .manager-sender-label {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+
+    /* Empty Fullscreen Pages (Settings & Manager Sender) */
+    .empty-subpage {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.2), transparent 55%),
+        var(--bg);
+      overflow: hidden;
+    }
+
+    .empty-subpage-header {
+      flex-shrink: 0;
+      height: var(--top-box-height);
+      width: 100%;
+      border-bottom: 1px solid var(--ice-line);
+      background: var(--surface);
+      display: grid;
+      grid-template-columns: var(--top-box-height) 1fr var(--top-box-height);
+      align-items: center;
+    }
+
+    .subpage-back-btn {
+      width: var(--top-box-height);
+      height: var(--top-box-height);
+      border: none;
+      background: transparent;
+      color: #bae6fd;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .empty-subpage-title {
+      text-align: center;
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .empty-subpage-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+    }
+
+    /* 5 Bottom Nav Styling Inspired by Reference with Character Blue Palette */
+    .main-bottom-nav {
+      position: relative;
+      z-index: 24;
+      flex-shrink: 0;
+      width: 100%;
+      background: rgba(9, 17, 33, 0.96);
+      border-top: 1px solid var(--ice-line);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding-top: 0.45rem;
+    }
+
+    .bottom-nav-grid {
+      max-width: 34rem;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.25rem;
+      text-align: center;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #7da2c9;
+      border-radius: 14px;
+      padding: 0.35rem 0.2rem;
+      min-height: 46px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.2rem;
+      font-size: 0.68rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .nav-btn[data-active="true"] {
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.22) 0%, rgba(29, 78, 216, 0.28) 100%);
+      border-color: var(--ice-line);
+      color: #ffffff;
+      font-weight: 700;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. SPLASH -->
+  <section id="welcomeScreen" class="smooth-screen">
+    <h1 class="font-display welcome-title">VERNUS</h1>
+    <div class="welcome-bar-wrap">
+      <div id="welcomeBar" class="welcome-bar-fill"></div>
+    </div>
+  </section>
+
+  <!-- 2. LOGIN -->
+  <section id="loginScreen" style="padding-top: calc(16px + var(--safe-top)); padding-bottom: calc(20px + var(--safe-bottom)); padding-left: calc(16px + var(--safe-left)); padding-right: calc(16px + var(--safe-right));" class="smooth-screen screen-hidden">
+    <canvas id="particlesCanvas" aria-hidden="true"></canvas>
+
+    <div class="login-box">
+      <div class="login-header">
+        <div class="login-avatar">
+          <img
+            id="loginAvatarImg"
+            src="foto1.png"
+            alt="VERNUS"
+            onload="this.style.display='block'; document.getElementById('loginAvatarFallback').style.display='none';"
+            onerror="this.style.display='none'; document.getElementById('loginAvatarFallback').style.display='flex';"
+          />
+          <span id="loginAvatarFallback">V</span>
+        </div>
+        <h2 class="font-display login-title">VERNUS</h2>
+      </div>
+
+      <form id="loginForm" novalidate>
+        <div class="field-group">
+          <span id="roleBadgeText" class="role-badge font-display"></span>
+          <div class="input-row">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#bae6fd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 21a8 8 0 0 0-16 0" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+            <input
+              id="loginUsername"
+              type="text"
+              autocapitalize="none"
+              autocorrect="off"
+              autocomplete="username"
+              placeholder="Username"
+              aria-label="Username"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="input-row">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#bae6fd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            <input
+              id="loginUserPass"
+              type="password"
+              autocapitalize="none"
+              autocorrect="off"
+              autocomplete="current-password"
+              placeholder="Password"
+              aria-label="Password"
+              required
+            />
+            <button
+              type="button"
+              id="toggleLoginPassBtn"
+              class="eye-btn"
+              aria-label="Tampilkan atau sembunyikan password"
+              aria-pressed="false"
+            >
+              <svg id="eyeIconOpen" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <svg id="eyeIconClosed" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                <line x1="1" y1="1" x2="23" y2="23" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="loginError" class="error-box hidden"></div>
+
+        <button type="submit" id="loginSubmitCard" class="font-display login-btn">
+          OPEN
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 3. INTRO VIDEO (97% = 100% SELESAI) -->
+  <section id="videoScreen" class="smooth-screen screen-hidden">
+    <div id="landscapeStage" class="landscape-stage">
+      <video
+        id="introVideo"
+        src="vidio1.mp4"
+        playsinline
+        webkit-playsinline="true"
+        preload="auto"
+        class="landscape-video"
+      ></video>
+
+      <div class="left-landscape-strip">
+        <div class="video-loader-badge">
+          <div class="video-loader-meta">
+            <span>Loading System</span>
+            <span id="loadingPercent" class="font-display">1%</span>
+          </div>
+          <div class="video-loader-track">
+            <div id="loadingBar" class="video-loader-fill"></div>
+          </div>
+        </div>
+
+        <button type="button" id="skipVideoBtn" class="font-display video-skip-btn">
+          Skip to Video
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. MAIN APP + 5 BOTTOM NAV -->
+  <section id="mainAppScreen" class="smooth-screen screen-hidden app-shell">
+    <canvas id="mainFirefliesCanvas" aria-hidden="true"></canvas>
+
+    <main style="padding-top: var(--safe-top); padding-left: var(--safe-left); padding-right: var(--safe-right);" class="app-main">
+      <div id="workspaceStage" class="workspace-stage">
+        <div id="tab-rat" class="tab-panel hidden"></div>
+        <div id="tab-botwa" class="tab-panel hidden"></div>
+
+        <div id="tab-home" class="tab-panel">
+          <div class="home-container">
+            <div class="home-top-row">
+              <h1 id="homeGreetingText" class="font-display home-greeting">Selamat Malam, User</h1>
+              <button
+                type="button"
+                id="homeThreeDotsBtn"
+                class="round-three-dots-btn"
+                aria-label="Pengaturan"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <circle cx="12" cy="5" r="2" />
+                  <circle cx="12" cy="12" r="2" />
+                  <circle cx="12" cy="19" r="2" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="white-outline-card">
+              <div class="profile-card-top">
+                <div class="home-avatar-circle">
+                  <img
+                    id="homeProfileImg"
+                    src="foto1.png"
+                    alt="Avatar"
+                    onload="this.style.display='block'; document.getElementById('homeProfileFallback').style.display='none';"
+                    onerror="this.style.display='none'; document.getElementById('homeProfileFallback').style.display='flex';"
+                  />
+                  <span id="homeProfileFallback">V</span>
+                </div>
+                <div style="min-width: 0; flex: 1;">
+                  <div id="homeProfileUsername" class="font-display home-username">-</div>
+                  <span id="homeProfileRole" class="font-display home-role-pill">-</span>
+                </div>
+              </div>
+
+              <div class="stats-divider"></div>
+
+              <div class="stats-grid">
+                <div class="stat-box">
+                  <div class="stat-label">Total Anggota</div>
+                  <div id="totalAnggotaValue" class="stat-value">0</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">Total Connection</div>
+                  <div id="totalConnectionValue" class="stat-value">0</div>
+                </div>
+              </div>
+            </div>
+
+            <div id="homeVideoCard" class="home-video-card">
+              <button
+                type="button"
+                id="homeVideoMuteBtn"
+                class="video-mute-btn"
+                aria-label="Mute atau Unmute Video"
+                aria-pressed="false"
+              >
+                <svg id="iconSoundOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                </svg>
+                <svg id="iconSoundOff" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <line x1="23" y1="9" x2="17" y2="15" />
+                  <line x1="17" y1="9" x2="23" y2="15" />
+                </svg>
+              </button>
+
+              <video
+                id="homeBannerVideo"
+                src="vidio2.mp4"
+                class="home-video-el"
+                autoplay
+                loop
+                playsinline
+                webkit-playsinline="true"
+              ></video>
+            </div>
+
+            <button
+              type="button"
+              id="managerSenderCardBtn"
+              class="manager-sender-card"
+              aria-label="Manager Sender"
+            >
+              <span class="manager-sender-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="5" y="2" width="11" height="20" rx="2.5" />
+                  <line x1="8.5" y1="18.5" x2="12.5" y2="18.5" />
+                  <circle cx="17.5" cy="12" r="2.3" />
+                  <path d="M17.5 8.8v.9M17.5 14.3v.9M14.7 10.4l.8.4M19.5 13.2l.8.4M14.7 13.6l.8-.4M19.5 10.8l.8-.4" />
+                </svg>
+              </span>
+              <span class="manager-sender-label">MANAGER SENDER</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="tab-tools" class="tab-panel hidden"></div>
+        <div id="tab-chat" class="tab-panel hidden"></div>
+      </div>
+    </main>
+
+    <nav aria-label="Navigasi Utama" style="padding-bottom: calc(10px + var(--safe-bottom)); padding-left: calc(8px + var(--safe-left)); padding-right: calc(8px + var(--safe-right));" class="main-bottom-nav">
+      <div class="bottom-nav-grid">
+        <button type="button" data-tab="home" data-active="true" aria-selected="true" class="nav-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5 12 3l9 7.5" />
+            <path d="M5 9.5V20h14V9.5" />
+          </svg>
+          <span>Home</span>
+        </button>
+
+        <button type="button" data-tab="rat" data-active="false" aria-selected="false" class="nav-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="4" width="16" height="12" rx="2" />
+            <path d="M8 20h8" />
+            <path d="M12 16v4" />
+          </svg>
+          <span>RAT</span>
+        </button>
+
+        <button type="button" data-tab="botwa" data-active="false" aria-selected="false" class="nav-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+          </svg>
+          <span>Bot WA</span>
+        </button>
+
+        <button type="button" data-tab="tools" data-active="false" aria-selected="false" class="nav-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+          </svg>
+          <span>Tools &amp; Game</span>
+        </button>
+
+        <button type="button" data-tab="chat" data-active="false" aria-selected="false" class="nav-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a8.5 8.5 0 0 1-8.5 8.5c-1.4 0-2.7-.3-3.9-.9L3 21l1.4-5.2A8.4 8.4 0 0 1 3.5 12 8.5 8.5 0 0 1 12 3.5 8.5 8.5 0 0 1 21 12Z" />
+          </svg>
+          <span>Chat Global</span>
+        </button>
+      </div>
+    </nav>
+  </section>
+
+  <!-- 5. HALAMAN PENGATURAN (KOSONG DAHULU) -->
+  <section id="settingsEmptyScreen" class="smooth-screen screen-hidden empty-subpage">
+    <div style="padding-top: var(--safe-top); padding-left: var(--safe-left); padding-right: var(--safe-right);" class="empty-subpage-header">
+      <button type="button" id="settingsBackBtn" class="subpage-back-btn" aria-label="Kembali">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+      </button>
+      <span class="font-display empty-subpage-title">PENGATURAN</span>
+      <span style="width: var(--top-box-height);"></span>
+    </div>
+    <div class="empty-subpage-body"></div>
+  </section>
+
+  <!-- 6. HALAMAN MANAGER SENDER (KOSONG DAHULU) -->
+  <section id="managerSenderScreen" class="smooth-screen screen-hidden empty-subpage">
+    <div style="padding-top: var(--safe-top); padding-left: var(--safe-left); padding-right: var(--safe-right);" class="empty-subpage-header">
+      <button type="button" id="managerSenderBackBtn" class="subpage-back-btn" aria-label="Kembali">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+      </button>
+      <span class="font-display empty-subpage-title">MANAGER SENDER</span>
+      <span style="width: var(--top-box-height);"></span>
+    </div>
+    <div class="empty-subpage-body"></div>
+  </section>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      getDocs,
+      collection,
+      updateDoc
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBC6Ec7yraJJNJgpVvGbD22tbdoj9U8PQk",
+      authDomain: "vernus-58333.firebaseapp.com",
+      projectId: "vernus-58333",
+      storageBucket: "vernus-58333.firebasestorage.app",
+      messagingSenderId: "725210906387",
+      appId: "1:725210906387:web:aaeb97c1ad8e71307364e6",
+      measurementId: "G-PM2PR8BK4C"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    try { getAnalytics(app); } catch (_) {}
+    const db = getFirestore(app);
+
+    const MUTE_STORAGE_KEY = "vernus_video_muted_v1";
+
+    const ROLE_COLORS = {
+      member: "#bae6fd",
+      reseler: "#60a5fa",
+      premium: "#facc15"
+    };
+
+    const FALLBACK_DURATION_MS = 17000;
+    const ONLINE_WINDOW_MS = 2 * 60 * 1000;
+    const TAB_ORDER = ["home", "rat", "botwa", "tools", "chat"];
+
+    const BUILTIN_ACCOUNTS = {
+      jaler: {
+        username: "jaler",
+        salt: "7665726e75735f6a616c65725f73616c74",
+        passwordPlain: "1234",
+        role: "premium",
+        durationType: "permanent",
+        expiresAt: null,
+        builtin: true
+      }
+    };
+
+    const welcomeScreen = document.getElementById("welcomeScreen");
+    const welcomeBar = document.getElementById("welcomeBar");
+    const loginScreen = document.getElementById("loginScreen");
+    const particlesCanvas = document.getElementById("particlesCanvas");
+    const videoScreen = document.getElementById("videoScreen");
+    const mainAppScreen = document.getElementById("mainAppScreen");
+    const mainFirefliesCanvas = document.getElementById("mainFirefliesCanvas");
+    const workspaceStage = document.getElementById("workspaceStage");
+    const settingsEmptyScreen = document.getElementById("settingsEmptyScreen");
+    const settingsBackBtn = document.getElementById("settingsBackBtn");
+    const managerSenderScreen = document.getElementById("managerSenderScreen");
+    const managerSenderBackBtn = document.getElementById("managerSenderBackBtn");
+    const managerSenderCardBtn = document.getElementById("managerSenderCardBtn");
+
+    const loginForm = document.getElementById("loginForm");
+    const loginUsername = document.getElementById("loginUsername");
+    const loginUserPass = document.getElementById("loginUserPass");
+    const toggleLoginPassBtn = document.getElementById("toggleLoginPassBtn");
+    const eyeIconOpen = document.getElementById("eyeIconOpen");
+    const eyeIconClosed = document.getElementById("eyeIconClosed");
+    const loginAvatarImg = document.getElementById("loginAvatarImg");
+    const loginAvatarFallback = document.getElementById("loginAvatarFallback");
+    const loginError = document.getElementById("loginError");
+    const loginSubmitCard = document.getElementById("loginSubmitCard");
+    const roleBadgeText = document.getElementById("roleBadgeText");
+
+    const introVideo = document.getElementById("introVideo");
+    const loadingPercent = document.getElementById("loadingPercent");
+    const loadingBar = document.getElementById("loadingBar");
+    const skipVideoBtn = document.getElementById("skipVideoBtn");
+
+    const homeGreetingText = document.getElementById("homeGreetingText");
+    const homeThreeDotsBtn = document.getElementById("homeThreeDotsBtn");
+    const homeProfileImg = document.getElementById("homeProfileImg");
+    const homeProfileFallback = document.getElementById("homeProfileFallback");
+    const homeProfileUsername = document.getElementById("homeProfileUsername");
+    const homeProfileRole = document.getElementById("homeProfileRole");
+    const totalAnggotaValue = document.getElementById("totalAnggotaValue");
+    const totalConnectionValue = document.getElementById("totalConnectionValue");
+    const homeVideoCard = document.getElementById("homeVideoCard");
+    const homeBannerVideo = document.getElementById("homeBannerVideo");
+    const homeVideoMuteBtn = document.getElementById("homeVideoMuteBtn");
+    const iconSoundOn = document.getElementById("iconSoundOn");
+    const iconSoundOff = document.getElementById("iconSoundOff");
+
+    const navButtons = document.querySelectorAll("nav .nav-btn");
+    const tabPanels = document.querySelectorAll(".tab-panel");
+
+    function loadSavedMuteState() {
+      try {
+        const saved = localStorage.getItem(MUTE_STORAGE_KEY);
+        if (saved === "true") return true;
+        if (saved === "false") return false;
+      } catch (_) {}
+      return false;
+    }
+
+    function saveMuteState(muted) {
+      try {
+        localStorage.setItem(MUTE_STORAGE_KEY, muted ? "true" : "false");
+      } catch (_) {}
+    }
+
+    let activeAccount = null;
+    let currentTab = "home";
+    let isGlobalVideoMuted = loadSavedMuteState();
+    let welcomeTimeout = null;
+    let introTimeout = null;
+    let loaderRafId = null;
+    let presenceInterval = null;
+    let videoStartPerf = 0;
+    let videoFinishedHandled = false;
+    let videoSourceError = false;
+    let lookupSeq = 0;
+
+    function syncVideoCardAspect() {
+      if (!homeBannerVideo || !homeVideoCard) return;
+      const vw = homeBannerVideo.videoWidth;
+      const vh = homeBannerVideo.videoHeight;
+      if (vw && vh && vh > 0) {
+        homeVideoCard.style.aspectRatio = `${vw} / ${vh}`;
+      }
+    }
+
+    function updateMuteUiAndAudio() {
+      if (!homeBannerVideo) return;
+      homeBannerVideo.muted = isGlobalVideoMuted;
+      if (!isGlobalVideoMuted) {
+        homeBannerVideo.volume = 1;
+      }
+      homeVideoMuteBtn.setAttribute("aria-pressed", String(isGlobalVideoMuted));
+      iconSoundOn.classList.toggle("hidden", isGlobalVideoMuted);
+      iconSoundOff.classList.toggle("hidden", !isGlobalVideoMuted);
+    }
+
+    function ensureBannerVideoPlaying() {
+      if (!homeBannerVideo) return;
+      updateMuteUiAndAudio();
+      const playAttempt = homeBannerVideo.play();
+      if (playAttempt && typeof playAttempt.catch === "function") {
+        playAttempt.catch(() => {
+          if (!isGlobalVideoMuted) {
+            const unlockAudioOnce = () => {
+              if (!isGlobalVideoMuted && homeBannerVideo) {
+                homeBannerVideo.muted = false;
+                const retry = homeBannerVideo.play();
+                if (retry && typeof retry.catch === "function") retry.catch(() => {});
+              }
+              document.removeEventListener("pointerdown", unlockAudioOnce);
+              document.removeEventListener("touchstart", unlockAudioOnce);
+            };
+            document.addEventListener("pointerdown", unlockAudioOnce, { passive: true });
+            document.addEventListener("touchstart", unlockAudioOnce, { passive: true });
+          }
+        });
+      }
+    }
+
+    homeBannerVideo.addEventListener("loadedmetadata", syncVideoCardAspect);
+    updateMuteUiAndAudio();
+
+    homeVideoMuteBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      isGlobalVideoMuted = !isGlobalVideoMuted;
+      saveMuteState(isGlobalVideoMuted);
+      updateMuteUiAndAudio();
+      if (!isGlobalVideoMuted && homeBannerVideo.paused) {
+        const p = homeBannerVideo.play();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+      }
+    });
+
+    function getTimeGreeting() {
+      const hour = new Date().getHours();
+      if (hour >= 4 && hour < 11) return "Selamat Pagi";
+      if (hour >= 11 && hour < 15) return "Selamat Siang";
+      if (hour >= 15 && hour < 18) return "Selamat Sore";
+      return "Selamat Malam";
+    }
+
+    function getRoleColor(roleName) {
+      const r = String(roleName || "").toLowerCase();
+      return ROLE_COLORS[r] || "#bae6fd";
+    }
+
+    function activateTab(targetTab) {
+      if (!TAB_ORDER.includes(targetTab)) return;
+      currentTab = targetTab;
+      navButtons.forEach((btn) => {
+        const active = btn.dataset.tab === targetTab;
+        btn.dataset.active = active ? "true" : "false";
+        btn.setAttribute("aria-selected", String(active));
+      });
+      tabPanels.forEach((panel) => {
+        if (panel.id === `tab-${targetTab}`) {
+          panel.classList.remove("hidden");
+        } else {
+          panel.classList.add("hidden");
+        }
+      });
+      if (!mainAppScreen.classList.contains("screen-hidden")) {
+        ensureBannerVideoPlaying();
+      }
+    }
+
+    function setupSwipeNavigation() {
+      if (!workspaceStage) return;
+      let startX = 0;
+      let startY = 0;
+      let tracking = false;
+      const THRESHOLD = 64;
+
+      workspaceStage.addEventListener("touchstart", (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        tracking = true;
+      }, { passive: true });
+
+      workspaceStage.addEventListener("touchend", (e) => {
+        if (!tracking) return;
+        tracking = false;
+        if (!e.changedTouches || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) < THRESHOLD || Math.abs(dx) <= Math.abs(dy) * 1.4) return;
+        const idx = TAB_ORDER.indexOf(currentTab);
+        if (idx === -1) return;
+        if (dx < 0 && idx < TAB_ORDER.length - 1) activateTab(TAB_ORDER[idx + 1]);
+        else if (dx > 0 && idx > 0) activateTab(TAB_ORDER[idx - 1]);
+      }, { passive: true });
+    }
+
+    setupSwipeNavigation();
+
+    function startParticleCanvas(canvasEl, count) {
+      if (!canvasEl) return;
+      const ctx = canvasEl.getContext("2d");
+      if (!ctx) return;
+
+      let width = 1;
+      let height = 1;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dots = [];
+
+      function seed() {
+        dots.length = 0;
+        const maxR = Math.max(width, height) * 0.62;
+        for (let i = 0; i < count; i++) {
+          const norm = (i + 0.5) / count;
+          dots.push({
+            angle: (i * 2.39996) % (Math.PI * 2),
+            radius: Math.pow(norm, 0.72) * maxR,
+            size: 1.15 + (i % 4) * 0.5,
+            alpha: 0.16 + ((i * 7) % 10) * 0.042,
+            speed: (i % 2 === 0 ? 1 : -1) * (0.04 + (i % 5) * 0.014),
+            phase: i * 0.8
+          });
+        }
+      }
+
+      function resize() {
+        const rect = canvasEl.getBoundingClientRect();
+        width = Math.max(rect.width || window.innerWidth, 1);
+        height = Math.max(rect.height || window.innerHeight, 1);
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvasEl.width = Math.round(width * dpr);
+        canvasEl.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        seed();
+      }
+
+      resize();
+      window.addEventListener("resize", resize);
+
+      const start = performance.now();
+      function frame(now) {
+        const t = (now - start) * 0.001;
+        ctx.clearRect(0, 0, width, height);
+        const cx = width * 0.5;
+        const cy = height * 0.5;
+
+        for (let i = 0; i < dots.length; i++) {
+          const d = dots[i];
+          const theta = d.angle + t * d.speed;
+          const x = cx + Math.cos(theta) * d.radius;
+          const y = cy + Math.sin(theta) * d.radius;
+          const pulse = 0.55 + 0.45 * Math.sin(t * 2 + d.phase);
+          const a = Math.min(0.8, Math.max(0.08, d.alpha * pulse));
+
+          ctx.beginPath();
+          ctx.arc(x, y, d.size * 2.2, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(186, 230, 253, ${(a * 0.24).toFixed(3)})`;
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(x, y, d.size, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(224, 242, 254, ${a.toFixed(3)})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(frame);
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    startParticleCanvas(particlesCanvas, 52);
+    startParticleCanvas(mainFirefliesCanvas, 46);
+
+    function showScreen(targetEl) {
+      window.scrollTo(0, 0);
+      if (targetEl === mainAppScreen || targetEl === settingsEmptyScreen || targetEl === managerSenderScreen) {
+        document.documentElement.classList.add("app-locked");
+        document.body.classList.add("app-locked");
+      } else {
+        document.documentElement.classList.remove("app-locked");
+        document.body.classList.remove("app-locked");
+      }
+
+      [welcomeScreen, loginScreen, videoScreen, mainAppScreen, settingsEmptyScreen, managerSenderScreen].forEach((el) => {
+        if (el === targetEl) {
+          el.classList.remove("screen-hidden");
+          requestAnimationFrame(() => {
+            el.style.opacity = "1";
+            el.style.transform = "translateY(0) scale(1)";
+          });
+        } else {
+          el.style.opacity = "0";
+          el.classList.add("screen-hidden");
+        }
+      });
+
+      if (targetEl === mainAppScreen || targetEl === settingsEmptyScreen || targetEl === managerSenderScreen) {
+        ensureBannerVideoPlaying();
+      }
+    }
+
+    function sanitizeUsername(raw) {
+      return raw.trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "");
+    }
+
+    async function sha256Hex(text) {
+      const encoded = new TextEncoder().encode(text);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", encoded);
+      return Array.from(new Uint8Array(hashBuffer))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+    }
+
+    function runWithTimeout(promise, ms = 10000) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), ms))
+      ]);
+    }
+
+    async function fetchAccountRecord(cleanUsername) {
+      if (BUILTIN_ACCOUNTS[cleanUsername]) {
+        return BUILTIN_ACCOUNTS[cleanUsername];
+      }
+      const snap = await runWithTimeout(getDoc(doc(db, "vernus_accounts", cleanUsername)));
+      return snap.exists() ? snap.data() : null;
+    }
+
+    function isAccountExpired(account) {
+      if (!account) return false;
+      if (account.durationType === "expired") return true;
+      if (account.expiresAt === null || account.expiresAt === undefined) return false;
+      return Date.now() >= Number(account.expiresAt);
+    }
+
+    function showLoginError(msg) {
+      loginError.textContent = msg;
+      loginError.classList.remove("hidden");
+    }
+
+    function clearLoginError() {
+      loginError.classList.add("hidden");
+      loginError.textContent = "";
+    }
+
+    function hideRoleBadge() {
+      roleBadgeText.classList.remove("is-visible");
+      roleBadgeText.textContent = "";
+    }
+
+    function showRoleBadge(roleName) {
+      const label = String(roleName || "").toUpperCase();
+      if (!label) {
+        hideRoleBadge();
+        return;
+      }
+      roleBadgeText.textContent = label;
+      roleBadgeText.style.color = getRoleColor(roleName);
+      roleBadgeText.classList.add("is-visible");
+    }
+
+    async function updateAccountPresence(account) {
+      if (!account || !account.username || account.builtin) return;
+      try {
+        const cleanUser = sanitizeUsername(account.username);
+        await updateDoc(doc(db, "vernus_accounts", cleanUser), {
+          lastActive: Date.now(),
+          isOnline: true
+        });
+      } catch (_) {}
+    }
+
+    async function refreshFirebaseCounts() {
+      try {
+        const snap = await runWithTimeout(getDocs(collection(db, "vernus_accounts")), 8000);
+        const docsMap = new Map();
+        snap.forEach((d) => {
+          docsMap.set(d.id.toLowerCase(), d.data() || {});
+        });
+
+        Object.keys(BUILTIN_ACCOUNTS).forEach((k) => {
+          if (!docsMap.has(k)) {
+            docsMap.set(k, BUILTIN_ACCOUNTS[k]);
+          }
+        });
+
+        const totalMembers = docsMap.size;
+        const now = Date.now();
+        let onlineCount = 0;
+
+        docsMap.forEach((data, id) => {
+          const isCurrentUser = activeAccount && sanitizeUsername(activeAccount.username) === id;
+          const lastActive = Number(data.lastActive || 0);
+          const recentActive = lastActive > 0 && (now - lastActive) <= ONLINE_WINDOW_MS;
+          if (isCurrentUser || recentActive) {
+            onlineCount += 1;
+          }
+        });
+
+        if (activeAccount && onlineCount < 1) {
+          onlineCount = 1;
+        }
+
+        totalAnggotaValue.textContent = String(totalMembers);
+        totalConnectionValue.textContent = String(onlineCount);
+      } catch (_) {
+        const fallbackTotal = Object.keys(BUILTIN_ACCOUNTS).length;
+        totalAnggotaValue.textContent = String(fallbackTotal);
+        totalConnectionValue.textContent = activeAccount ? "1" : "0";
+      }
+    }
+
+    function populateHomeAccountInfo(account) {
+      const uname = account.username || "-";
+      const roleLabel = String(account.role || "MEMBER").toUpperCase();
+      const roleColor = getRoleColor(account.role);
+      const initial = uname.slice(0, 1).toUpperCase() || "V";
+
+      homeGreetingText.textContent = `${getTimeGreeting()}, ${uname}`;
+      homeProfileUsername.textContent = uname;
+      homeProfileRole.textContent = roleLabel;
+      homeProfileRole.style.color = roleColor;
+      homeProfileRole.style.borderColor = roleColor;
+
+      loginAvatarFallback.textContent = initial;
+      homeProfileFallback.textContent = initial;
+
+      const bust = `foto1.png?t=${Date.now()}`;
+      homeProfileImg.src = bust;
+      loginAvatarImg.src = bust;
+
+      updateAccountPresence(account).finally(() => {
+        refreshFirebaseCounts();
+      });
+
+      if (presenceInterval) clearInterval(presenceInterval);
+      presenceInterval = setInterval(() => {
+        updateAccountPresence(account).finally(() => {
+          refreshFirebaseCounts();
+        });
+      }, 30000);
+    }
+
+    function clearIntroTimers() {
+      if (introTimeout) {
+        clearTimeout(introTimeout);
+        introTimeout = null;
+      }
+      if (loaderRafId) {
+        cancelAnimationFrame(loaderRafId);
+        loaderRafId = null;
+      }
+    }
+
+    function tryLockAndroidLandscape() {
+      try {
+        if (screen.orientation && typeof screen.orientation.lock === "function") {
+          screen.orientation.lock("landscape").catch(() => {});
+        }
+      } catch (_) {}
+    }
+
+    function tryUnlockOrientation() {
+      try {
+        if (screen.orientation && typeof screen.orientation.unlock === "function") {
+          screen.orientation.unlock();
+        }
+      } catch (_) {}
+    }
+
+    function enterMainWorkspace() {
+      if (videoFinishedHandled) return;
+      videoFinishedHandled = true;
+      clearIntroTimers();
+      tryUnlockOrientation();
+      introVideo.pause();
+      loadingPercent.textContent = "100%";
+      loadingBar.style.width = "100%";
+      activateTab("home");
+      showScreen(mainAppScreen);
+      ensureBannerVideoPlaying();
+    }
+
+    introVideo.addEventListener("error", () => {
+      videoSourceError = true;
+    });
+
+    function startVideoAndLoader() {
+      videoFinishedHandled = false;
+      videoSourceError = false;
+      clearIntroTimers();
+      showScreen(videoScreen);
+      tryLockAndroidLandscape();
+
+      videoStartPerf = performance.now();
+      loadingPercent.textContent = "1%";
+      loadingBar.style.width = "1%";
+
+      function getVideoRatio() {
+        if (videoSourceError) return null;
+        const dur = introVideo.duration;
+        if (typeof dur === "number" && isFinite(dur) && dur > 0.25 && !introVideo.paused) {
+          return Math.min(1, Math.max(0, introVideo.currentTime / dur));
+        }
+        return null;
+      }
+
+      function stepLoading(now) {
+        if (videoFinishedHandled) return;
+
+        const ratio = getVideoRatio();
+        let pct;
+        if (ratio !== null) {
+          pct = Math.max(1, Math.min(97, Math.round(1 + ratio * 96)));
+        } else {
+          const elapsed = now - videoStartPerf;
+          const fbRatio = Math.min(1, Math.max(0, elapsed / FALLBACK_DURATION_MS));
+          pct = Math.max(1, Math.min(97, Math.round(1 + fbRatio * 96)));
+        }
+
+        if (pct >= 97) {
+          enterMainWorkspace();
+          return;
+        }
+
+        loadingPercent.textContent = `${pct}%`;
+        loadingBar.style.width = `${pct}%`;
+
+        loaderRafId = requestAnimationFrame(stepLoading);
+      }
+
+      loaderRafId = requestAnimationFrame(stepLoading);
+
+      introTimeout = setTimeout(() => {
+        enterMainWorkspace();
+      }, FALLBACK_DURATION_MS + 1000);
+
+      if (videoSourceError) return;
+
+      introVideo.muted = false;
+      introVideo.currentTime = 0;
+      const playPromise = introVideo.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {
+          if (videoSourceError || videoFinishedHandled) return;
+          introVideo.muted = true;
+          const mutedPlay = introVideo.play();
+          if (mutedPlay && typeof mutedPlay.catch === "function") mutedPlay.catch(() => {});
+        });
+      }
+    }
+
+    introVideo.addEventListener("ended", () => {
+      enterMainWorkspace();
+    });
+
+    skipVideoBtn.addEventListener("click", () => {
+      enterMainWorkspace();
+    });
+
+    toggleLoginPassBtn.addEventListener("click", () => {
+      const isHidden = loginUserPass.type === "password";
+      loginUserPass.type = isHidden ? "text" : "password";
+      toggleLoginPassBtn.setAttribute("aria-pressed", String(isHidden));
+      eyeIconOpen.classList.toggle("hidden", !isHidden);
+      eyeIconClosed.classList.toggle("hidden", isHidden);
+    });
+
+    loginUsername.addEventListener("input", async () => {
+      const clean = sanitizeUsername(loginUsername.value);
+      const seq = ++lookupSeq;
+      if (clean.length < 3) {
+        hideRoleBadge();
+        return;
+      }
+      try {
+        const acc = await fetchAccountRecord(clean);
+        if (seq !== lookupSeq) return;
+        if (acc && acc.role) showRoleBadge(acc.role);
+        else hideRoleBadge();
+      } catch (_) {
+        if (seq !== lookupSeq) return;
+        hideRoleBadge();
+      }
+    });
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearLoginError();
+
+      const cleanUser = sanitizeUsername(loginUsername.value);
+      const rawPass = loginUserPass.value;
+
+      if (!cleanUser || !rawPass) {
+        showLoginError("Isi Username dan Password terlebih dahulu.");
+        return;
+      }
+
+      loginSubmitCard.disabled = true;
+      loginSubmitCard.textContent = "MEMERIKSA...";
+
+      try {
+        const account = await fetchAccountRecord(cleanUser);
+        if (!account) {
+          showLoginError("Akun tidak ditemukan di Firestore (vernus_accounts).");
+          return;
+        }
+
+        if (isAccountExpired(account)) {
+          showLoginError("Akun hangus atau masa aktif telah berakhir.");
+          return;
+        }
+
+        if (account.builtin && typeof account.passwordPlain === "string") {
+          if (rawPass !== account.passwordPlain) {
+            showLoginError("Username atau Password tidak sesuai.");
+            return;
+          }
+        } else {
+          const candidateHash = await sha256Hex(`${account.salt}:${rawPass}`);
+          if (candidateHash !== account.passwordHash) {
+            showLoginError("Username atau Password tidak sesuai.");
+            return;
+          }
+        }
+
+        activeAccount = { ...account, username: account.username || cleanUser };
+        populateHomeAccountInfo(activeAccount);
+        startVideoAndLoader();
+      } catch (err) {
+        showLoginError(`Gagal terhubung ke Firebase: ${err && err.message ? err.message : "periksa koneksi"}`);
+      } finally {
+        loginSubmitCard.disabled = false;
+        loginSubmitCard.textContent = "OPEN";
+      }
+    });
+
+    homeThreeDotsBtn.addEventListener("click", () => {
+      showScreen(settingsEmptyScreen);
+    });
+
+    settingsBackBtn.addEventListener("click", () => {
+      activateTab("home");
+      showScreen(mainAppScreen);
+    });
+
+    managerSenderCardBtn.addEventListener("click", () => {
+      showScreen(managerSenderScreen);
+    });
+
+    managerSenderBackBtn.addEventListener("click", () => {
+      activateTab("home");
+      showScreen(mainAppScreen);
+    });
+
+    navButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activateTab(btn.dataset.tab);
+      });
+    });
+
+    requestAnimationFrame(() => {
+      welcomeBar.style.width = "100%";
+    });
+    welcomeTimeout = setTimeout(() => {
+      showScreen(loginScreen);
+    }, 2800);
+  </script>
+</body>
+</html>
